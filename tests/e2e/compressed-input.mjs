@@ -141,7 +141,7 @@ for (const c of cases) {
   if (!ok) continue;
   const card = await txt(".slip");
   check(`${c.file}: slip shows source file and format beside the WAV output`, card.includes(c.file) && card.includes(c.fmt === "MP3" ? "MP3" : "AAC in M4A") && card.includes("converted to a") && card.includes(c.resampled ? ", resampled" : "not resampled"), card);
-  await clickText("button", "Play"); await sleep(500);
+  await clickText("button", "Play"); await waitFor(`window.__gains[0]?.context.state==="running" && window.__sources.slice(-3).filter(s=>s.__started).length===3 && document.querySelector(".play").textContent==="Pause"`, 5000); await sleep(200);
   const m = await ev("__measure()");
   check(`${c.file}: Original = Restored + Ghost within 1e-6 on the playing buffers (max ${m?.err})`, m && !m.mismatch && m.err <= 1e-6, JSON.stringify(m));
   const nSrc = await ev("window.__sources.length");
@@ -167,7 +167,7 @@ for (const c of cases) {
 // Reduction 0 on a converted MP3: the output must be the working WAV itself.
 await openFixture("demo-tape.mp3");
 check("demo-tape.mp3 at Reduction 0: result arrives", await restoreAt("0.100", "1.400", 0));
-await clickText("button", "Play"); await sleep(400);
+await clickText("button", "Play"); await waitFor(`window.__gains[0]?.context.state==="running" && window.__sources.slice(-3).filter(s=>s.__started).length===3 && document.querySelector(".play").textContent==="Pause"`, 5000); await sleep(200);
 const m0 = await ev("__measure()"); await clickText("button", "Pause");
 check(`demo-tape.mp3 at Reduction 0: Ghost peak is ${m0?.peakG}`, m0 && m0.peakG === 0, JSON.stringify(m0));
 await saveUpload("demo-tape-r0.wav");

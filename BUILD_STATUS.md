@@ -1,6 +1,42 @@
 # BUILD_STATUS
 
-Updated: 4 Dec 2026. Milestones 1–5 done. **Milestones 6 and 7 in progress.** Feature scope frozen. **Not deployed:** no public URL exists, and release verification is not complete.
+Updated: 4 Dec 2026 (evening). Milestones 1–5 done. Milestones 6 and 7 in progress. Milestone 8 drafts written (`docs/submission/`). Feature scope frozen.
+
+**Public deployment: https://after-the-hiss.onrender.com/** (Render Free, from `render.yaml`). Verified against the public URL on 4 Dec, details below. Render Free spins down after 15 minutes idle, so the first visit afterwards can take about a minute.
+
+## Public deployment verification (4 Dec, headless Chrome on this Windows machine)
+- **Same code as the pushed commit `6eb06e3`.** The JavaScript bundle is byte-identical to a local build of that commit, and the asset names match. `index.html` differs only in line endings (Windows checkout vs Render's Linux checkout). Backend features from the last commit are live: security headers, `X-Processor`, 404 for unknown paths.
+- `/api/health` returns `{"status":"ok"}`. Restores measured on Render: demo at Reduction 0 in 1.9 s; demo at 90 in 2.8–3.2 s; 6 s stereo WAV in 5.9–10.1 s.
+- **`prod-flow.mjs`: 28/28 real checks passed in each of 2 runs.**
+  - The 29th, the backend-outage check, was **skipped**, because no stop/start commands were run against Render. The outage message on the public deployment is **untested**; it was tested on the local container.
+  - Covered: homepage, bundled fonts, favicon and demo load; no autoplay; noise capture and real restoration; Original = Restored + Ghost to within 3.7e-9; Ghost audition with master volume unchanged.
+  - Downloads: the demo WAV is 16 kHz mono, 125,680 frames, 16-bit, and byte-identical to the service's own result. The slip downloads.
+  - Uploads: the WAV keeps 44.1 kHz stereo and 264,600 frames and equals the service's result; the MP3 converts and restores.
+  - A 26 MiB file is refused in the page. No requests go to other origins, and a reload starts clean.
+- **`ui-flow.mjs`: 60/60.**
+  - Original/Restored share one start time, playhead and master volume.
+  - Changing Reduction marks the result out of date and blocks Download.
+  - Late replies never land on a new recording, and a reply for changed settings is labelled out of date.
+  - A server refusal (3-channel WAV) is shown as readable text, and a non-audio file is refused with the previous recording kept.
+  - No overflow at 1024, 768, 390 or 320 px.
+- **`ui-layout-a11y.mjs`: 95/95.**
+  - Layouts at 7 sizes, including 390×844 and 320×640: no overflow, overlap or overlays; smallest text 11 px or more.
+  - Text contrast passes AA in every state (lowest 6.01:1), focus rings, reduced motion, favicon.
+  - Export stays blocked when out of date.
+- **`compressed-input.mjs` (MP3 + AAC-M4A): 4 runs, 36/41, 68/71, 67/71 and 68/71** (the second run on, with every file opening).
+  - Checks that passed in every run where they ran: conversion labels and disclosure, decoded durations, restoration, downloads, slips, refusals (ALAC, 5.1, over 90 s, truncated, non-audio), out-of-date export blocking, and late replies ignored.
+  - The failures are all playback-timing checks: the identity measurement found no running sources, or the playhead or crossfade did not advance during a switch. In the first run, 3 files also failed to open within 15 s.
+  - Diagnosis:
+    1. On a freshly loaded page the AudioContext starts suspended, and the first Play took 0.2–0.6 s to resume it. The checks sampled too early, so they now wait until playback has started.
+    2. The remaining failures show the browser's **audio clock stalling**: a crossfade froze part-way, and the clock stood still for about 2.8 s. A probe playing the plain demo, with no conversion or server call, also showed a 0.25 s stall and 0.95× real-time. Host CPU was at 100% (the Kiro IDE, Explorer and Docker Desktop's VM).
+    3. A click probe found the correct element under each click, and Play and Ghost worked on 3 of 3 files.
+    - These failures point to headless Chrome on a saturated test machine, not to the app or the deployment. **That is not proven**, so they are recorded as unresolved test-environment failures. Switching was reported working by the user in a real browser on 2 Dec.
+- **Independent download validation** (`validate_compressed_downloads.py`, against the public `/api/restore`): **36/36** on files Chrome downloaded from the public service.
+  - Working WAVs match FFmpeg's decode in length, with correlation rounding to 1.0000 at lag 0. That shows matching, aligned audio, not identical decoders.
+  - Restored downloads match the working WAV's rate, channels, frames and format, and are byte-identical to fresh public results.
+  - Reduction 0 returned the working WAV's samples exactly.
+- **Not tested on the public deployment:** the backend-outage message (not attempted against Render), browsers other than Chrome, real phones (layout was emulated), screen readers, and anything audible.
+- **Test changes:** the tracked checks now wait for playback to start before measuring. No app or deployment defect was found, so no app code changed.
 
 ## State
 | Milestone | Status |
@@ -9,8 +45,8 @@ Updated: 4 Dec 2026. Milestones 1–5 done. **Milestones 6 and 7 in progress.** 
 | 5 Ghost, export, slip | Done, except task 5.2's remaining listening checks (see below) |
 | 5x MP3 / AAC-in-M4A input | Done (tested in Chrome on Windows only) |
 | 6 Reliability, accessibility, performance | **In progress.** Automated release checks done (below). Not verified: remaining listening checks, screen readers, real touch devices, browsers other than Chrome |
-| 7 Packaging and deployment | **In progress.** Docker image builds and runs locally and passes the release check. Not built or run on any host. **Hosting choice, account login and public-URL verification pending (yours)** |
-| 8 README, Kiro evidence, submission | README, licence and notices done; Devpost draft, demo script and checklist not started |
+| 7 Packaging and deployment | **In progress.** Deployed on Render Free and verified against the public URL (see below), with recorded gaps: outage message untested in public, and intermittent headless playback-timing failures unresolved |
+| 8 README, Kiro evidence, submission | Drafts written: docs/submission/DEVPOST.md, KIRO_USAGE.md, DEMO_SCRIPT.md, SUBMISSION_CHECKLIST.md. Video not recorded; nothing submitted |
 
 ## Listening checks (human, recorded as you reported them)
 | Check | Result |
@@ -99,31 +135,12 @@ Wording audit: no novelty, emulation, real-time or perceptual-quality claims in 
 ## Tracked verification
 Regression scripts now live in `tests/e2e/` (tracked), with machine-specific paths replaced by `BASE_URL`, `PROD_URL`, `CHROME_PATH` and `API_URL`. Fixtures are generated by `tests/e2e/make_upload_fixtures.py`, outputs go to the git-ignored `tests/e2e/out/`, and instructions are in `tests/e2e/README.md`. Nothing essential depends on `tmp/`.
 
-## Hosting decision (yours)
-Researched 4 Dec from the providers' own docs:
-- **Hugging Face Spaces:** Docker Spaces now **require a paid plan (PRO) to create**; only static Spaces are free. CPU Basic hardware (2 vCPU, 16 GB) has no hourly cost once you have the plan. Free hardware sleeps when unused.
-- **Render Free web service:**
-  - $0, 512 MB RAM, builds from the Dockerfile, sets `PORT` (default 10000) and supports a health-check path.
-  - It **spins down after 15 minutes without traffic and takes about a minute to wake**, so judges may see a loading page first. Includes 500 build minutes and 5 GB bandwidth a month on the Hobby workspace.
-  - The app fits 512 MB with `DEAD_AIR_MAX_CONCURRENT=1` (measured above).
-- Both need your account; neither has been created.
+## Hosting
+- **Chosen and deployed:** Render Free web service from `render.yaml`, at https://after-the-hiss.onrender.com/.
+  - 512 MB RAM, one restoration at a time; a second simultaneous request gets 429 "busy".
+  - It spins down after 15 minutes idle and takes about a minute to wake.
+  - Keep it public through judging (29 Jan 2027, 10 pm WAT).
+- Hugging Face Docker Spaces were ruled out because they now need a paid plan to create. No paid resources were created.
 
-## Release checklist
-- [x] One production service, Dockerfile, `.dockerignore`, health route, `$PORT`, bounded processing
-- [x] Production configuration verified locally (demo, process, Ghost, WAV + MP3 upload, valid download, outage, 512 MiB)
-- [x] Temp-file cleanup and privacy wording match the code
-- [x] README, MIT licence, font licences, sample attribution, third-party notices
-- [x] `.kiro` tracked; tmp, recordings, venvs, node_modules, dist, browser profiles and downloads excluded
-- [ ] **Confirm the copyright holder name in `LICENSE`** (currently "Fouad")
-- [ ] **Decide whether to publish `After_the_Hiss_Kiro_Build_Pack.md`** (your brief, including competitive research) in the public repo
-- [ ] Make the first git commit and push to a public GitHub repository (no commits exist yet)
-- [ ] Choose a host and log in (Render Free is prepared; Hugging Face needs PRO)
-- [ ] Deploy, then run `node tests/e2e/prod-flow.mjs` with `BASE_URL` set to the public URL; deployment is complete only when it passes
-- [ ] Keep it reachable through 29 Jan 2027, 10 pm WAT (on Render Free, expect cold starts)
-- [ ] Your pending listening checks and the fan-and-voice test
-- [ ] Milestone 8: Devpost draft, demo video (public YouTube link), Kiro usage write-up
-
-## Blockers
-1. **No hosting account or decision.** I can't create one or log in for you, and I created no paid resources.
-2. **No public GitHub repository yet.** It needs your commit approval and GitHub login. The submission requires a public repo with the licence.
-3. **Your listening checks** (above) before the demo video.
+## Release and submission checklist
+See `docs/submission/SUBMISSION_CHECKLIST.md`. Missing: the public YouTube demo video, your review of the drafts, optional bonus details, and confirming the licence name. **Deadline: 4 Dec 2026, 2 pm Pacific (11 pm Lagos).**

@@ -112,7 +112,7 @@ await clickText("button", "Capture noise profile"); await setText("#reduction-nu
 let t0 = Date.now(); await clickText("button", "Apply settings");
 check("demo restores at Reduction 90", await waitFor(`document.querySelector(".result-status")?.textContent.includes("current")`, 60000), await txt(".reduction .error"));
 facts.demoApplyMs = Date.now() - t0;
-await clickText("button", "Play"); await sleep(500);
+await clickText("button", "Play"); await waitFor(`window.__gains[0]?.context.state==="running" && window.__sources.slice(-3).filter(s=>s.__started).length===3 && document.querySelector(".play").textContent==="Pause"`, 5000); await sleep(200);
 const m = await ev("__measure()"); facts.demoIdentity = m;
 check(`Original = Restored + Ghost within 1e-6 (max ${m?.err})`, m && !m.mismatch && m.err <= 1e-6, JSON.stringify(m));
 await clickSel("label.sel.ghost");

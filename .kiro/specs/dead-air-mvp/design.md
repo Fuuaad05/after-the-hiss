@@ -114,6 +114,6 @@ Multi-stage Dockerfile: Node build stage, then Python slim image with required l
 - **Recording metadata** comes from the WAV header (src/wav.ts) and the server's reply headers, never from the decoded AudioBuffer.
 - **Transport**: one AudioContext, one master gain, one gain per version. Original and Restored sources start at one shared future time and offset; switching ramps gains over 25 ms. A result arriving during playback joins the running clock.
 - **Noise selection**: drag on the waveform (a movement of 4 px or more) selects; a click seeks. Start/end are text fields with decimal keyboards. Any edit clears the captured profile. The demo pre-fills its suggested interval, but it still has to be captured; uploads start empty.
-- **Dial**: SVG face turns by mouse, touch and pen through Pointer Events (	ouch-action: none on the face only). The 90-degree gap at the bottom sticks to the nearer end, so the dial cannot jump from 0 to 100. The range input and number field stay the keyboard and assistive-technology controls.
+- **Dial**: SVG face turns by mouse, touch and pen through Pointer Events (`touch-action: none` on the face only). The 90-degree gap at the bottom sticks to the nearer end, so the dial cannot jump from 0 to 100. The range input and number field stay the keyboard and assistive-technology controls.
 - **Presets** 30 / 60 / 90 are labelled provisional.
-- **Dev proxy**: a keep-alive agent is configured for /api in ite.config.ts (see build log). Production does not use the proxy.
+- **Dev proxy**: a keep-alive agent is configured for `/api` in `vite.config.ts` (see build log). Production does not use the proxy.

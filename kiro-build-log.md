@@ -16,12 +16,10 @@ Factual record of Kiro decisions and outcomes. Entries are added only for things
 - Updated BUILD_STATUS.md. No code, dependencies or assets were created or run.
 
 ## 2026-12-01 — Milestone 1 (tasks 1.1 to 1.7)
-- E1: created ackend/.venv on Python 3.13.17; installed and pinned fastapi, uvicorn, python-multipart, numpy, scipy, soundfile, noisereduce, pytest. Import check and a 1 s noisereduce call succeeded. No fallback interpreter needed.
+- E1: created `backend/.venv` on Python 3.13.17; installed and pinned fastapi, uvicorn, python-multipart, numpy, scipy, soundfile, noisereduce, pytest. Import check and a 1 s noisereduce call succeeded. No fallback interpreter needed.
 - E2: downloaded the 73-utterance LibriSpeech dummy subset (HF mirror), extracted 1272-128104-0000, confirmed CC BY 4.0 on openslr.org. Wrote PROVENANCE.md. Mirror dataset card not read.
-- Wrote ssets/demo/make_demo.py; two runs gave identical bytes.
-- 
-pm create vite failed with UNABLE_TO_VERIFY_LEAF_SIGNATURE. Used NODE_OPTIONS=--use-system-ca (system trust store; TLS verification stayed on) and scaffolded by hand. First dependency install was incomplete (typescript folder missing); a plain 
-pm install repaired it.
+- Wrote `assets/demo/make_demo.py`; two runs gave identical bytes.
+- `npm create vite` failed with UNABLE_TO_VERIFY_LEAF_SIGNATURE. Used `NODE_OPTIONS=--use-system-ca` (system trust store; TLS verification stayed on) and scaffolded by hand. First dependency install was incomplete (typescript folder missing); a plain `npm install` repaired it.
 - Build bug: @fontsource/big-shoulders-display/latin-700.css failed to resolve (package exports appends .css). Fixed by importing without the extension and adding a one-line module declaration for TypeScript 7.
 - Built the faceplate, waveform, dial, transport. First 390 px screenshot showed the sticky monitor bar covering about 40% of the screen. Compacted it; that introduced overflow at 390 and 320 px (401 and 397 px wide), fixed by tightening grid columns and hiding total time at 400 px and below. Re-measured: no overflow.
 - Verified playback state through headless Chrome. Audible output not verified; headless clock ran slow.
@@ -29,14 +27,12 @@ pm install repaired it.
 
 ## 2026-12-01 — Layout correction and milestone 2 (tasks 2.1 to 2.4)
 - Layout: moved Monitor and transport directly under the waveform and split the noise fields into their own panel. First attempt kept a sticky bar on phones; replaced with normal flow after the instruction. Measured transport position at 1440x800 (visible) and 1366x680 (not). Deviation from the brief's signal order on phones recorded in BUILD_STATUS.md.
-- Wrote limits.py, 
-estore.py, main.py (restore route, body-size cap, 429 limiter) and 33 pytest cases.
+- Wrote `limits.py`, `restore.py`, `main.py` (restore route, body-size cap, 429 limiter) and 33 pytest cases.
 - Test failures and what they were: (1) a WAV with a cut-off data chunk was accepted, because libsndfile reports the readable frames; the test was changed to document that behaviour and a genuine header-cut case was added. (2) A streamed oversize body returned 400, because my own generic exception handler swallowed the size-cap exception; fixed by re-raising it. (3) The filename test expected the wrong sanitised name (the client percent-encodes quotes); test now checks the safety properties. (4) A fixture asserting that output is closer to the clean reference failed. Probes showed noisereduce's mask smoothing attenuates sparse tonal signals (1 kHz sine at 0.17 gain at Reduction 100). The fixture was replaced with a dense band-limited one rather than weakening the claim; the finding is in design.md.
 - Silent noise profile: noisereduce returned finite output, but nothing useful, so the API rejects it with a clear error.
 - Live HTTP check, including a 90 s stereo 48 kHz file (8.3 s). Rendered listening copies through the real endpoint.
-- Provenance: read the Hugging Face card (no licence field). Python's httpx failed TLS verification to openslr.org; verification was not disabled. Used the Windows trust store through 	ruststore, streamed the official archive, and matched the utterance. That comparison showed the earlier source_...wav was actually FLAC (identical hash to the official file). Renamed it, regenerated the demo (byte-identical), rewrote PROVENANCE.md.
-- pip freeze > produced a UTF-16 file on Windows PowerShell; rewrote 
-equirements.txt as ASCII and checked it with pip install --dry-run.
+- Provenance: read the Hugging Face card (no licence field). Python's httpx failed TLS verification to openslr.org; verification was not disabled. Used the Windows trust store through `truststore`, streamed the official archive, and matched the utterance. That comparison showed the earlier source_...wav was actually FLAC (identical hash to the official file). Renamed it, regenerated the demo (byte-identical), rewrote PROVENANCE.md.
+- pip freeze > produced a UTF-16 file on Windows PowerShell; rewrote `requirements.txt` as ASCII and checked it with pip install --dry-run.
 - Intermittent tool problem: several shell calls returned no output; results were re-read from files.
 - Stopped before milestone 3.
 
@@ -46,7 +42,7 @@ equirements.txt as ASCII and checked it with pip install --dry-run.
 - Added an output-clip test (forced over-full-scale output: 422 for PCM_16, accepted for FLOAT) and a concurrency test that blocks the real denoiser: 5 simultaneous requests with a limit of 2 gave 2 x 200 and 3 x 429, peak concurrency 2, slot counter back to 0.
 - Backend: 49 tests pass.
 - Frontend: wrote session rules, WAV header reader, API client, two-source transport, waveform selection, draggable dial, and the wired App. 6 Node unit tests for the session rules.
-- Browser flow script (	mp/flow.mjs, throwaway, headless Chrome over DevTools, 60 checks): demo and upload paths, dial by mouse/touch/keyboard/number, stale replies, server errors, layout. First runs failed intermittently on the upload step. Traced it: the reply's headers arrived but 
+- Browser flow script (`tmp/flow.mjs`, throwaway, headless Chrome over DevTools, 60 checks): demo and upload paths, dial by mouse/touch/keyboard/number, stale replies, server errors, layout. First runs failed intermittently on the upload step. Traced it: the reply's headers arrived but 
 es.blob() never resolved. Reproduced without the app: through the Vite dev proxy, 9 of 12 one-megabyte responses stalled; direct to uvicorn, 12 of 12 completed. Vite 8's proxy (http-proxy-3) defaults to no agent (Connection: close). Configuring a keep-alive agent gave 12 of 12 through the proxy. Then 5 consecutive full flow runs: 60 of 60 each. The root cause inside the proxy/socket close was not investigated further.
 - Another check initially failed because the test expected "Not captured" while the UI correctly said "Selected, not captured" for the pre-filled demo interval; the test was wrong.
 - User feedback recorded: Reduction 90 sounded preferable on the demo tape. Recorded as feedback on that recording only.
@@ -57,8 +53,8 @@ es.blob() never resolved. Reproduced without the app: through the Vite dev proxy
 - Layout: tighter masthead, signal path and panels; the desktop grid now puts the recording strip and waveform on the left and Input above the dial on the right. First measurement at 1366x768 had Apply at 812-856 px. Merging the slider label with the "not a %" note, a smaller dial face, the Input title inline with its buttons, and the recording facts beside the filename brought it to 715-759 px.
 - Text: privacy line kept visible and bolded; noise and Reduction details moved into two native <details> disclosures (closed by default). History disclosure unchanged (starts collapsed).
 - Labels: "Server reply" replaced by a result card (made with, output from the returned WAV's own header, format/length check against the original). Dial shows a Proposed / Last applied ledger; out-of-date results give a reason (Reduction changed, noise profile changed, profile not captured). Export stays blocked when out of date.
-- Favicon: original SVG (dark face, orange pointer). Verified 200 image/svg+xml, decodes 64x64, in dev and in ite preview of the production build.
-- Accessibility measurements (headless Chrome, script 	mp/m4.mjs): text contrast measured on every visible text element in 4 states; lowest enabled 6.01:1; disabled text 4.66:1. Control borders checked at 3:1. Found by reasoning and fixed before measuring: a paper focus ring on the orange selected monitor segment would be about 1.8:1; now a dark ring (8.49:1 measured). 18 tab stops, all with a 3px ring at 8.49:1 or more.
+- Favicon: original SVG (dark face, orange pointer). Verified 200 image/svg+xml, decodes 64x64, in dev and in `vite preview` of the production build.
+- Accessibility measurements (headless Chrome, script `tmp/m4.mjs`): text contrast measured on every visible text element in 4 states; lowest enabled 6.01:1; disabled text 4.66:1. Control borders checked at 3:1. Found by reasoning and fixed before measuring: a paper focus ring on the orange selected monitor segment would be about 1.8:1; now a dark ring (8.49:1 measured). 18 tab stops, all with a 3px ring at 8.49:1 or more.
 - Found by the checks and fixed: phone time readout spilled out of its panel (338 px page at 320); smallest label 10.4 px (raised to 11.2); top-left screw touched the wordmark on phones.
 - Test-script issues (not app bugs): the first keyboard walk began mid-page and used programmatic focus, which does not trigger :focus-visible; Apply was missing only because it was disabled in that state. The milestone 3 script needed updated selectors and wording after the redesign (each check kept its meaning).
 - Final: build OK, 6/6 unit, 49/49 pytest, milestone 3 flow 60/60, milestone 4 checks 95/95. Stopped at the milestone 4 gate.
@@ -105,3 +101,13 @@ es.blob() never resolved. Reproduced without the app: through the Vite dev proxy
 - Recorded listening feedback as reported: Ghost silent at Reduction 0; Reduction 90 preferred over 60 on the bundled demo; restoration reduced fan noise in the user's own recording. No measurements or generalisations added.
 - Pre-commit checks: every release file present; no secret-like strings or .env files; the only audio committed is the LibriSpeech-derived demo and synthetic fixtures (the user's recording is not in the project); dist, listening, tmp and tests/e2e/out ignored.
 - Remote https://github.com/Fuuaad05/after-the-hiss checked first: public, empty (no refs), default branch main.
+
+## 2026-12-04 — Public deployment verified (Render) and milestone 8 drafts
+- User deployed to https://after-the-hiss.onrender.com/ (Render Free). Node first failed TLS verification (UNABLE_TO_VERIFY_LEAF_SIGNATURE) against it, as npm had on day one; used `NODE_OPTIONS=--use-system-ca` (Windows trust store, verification on), and Python `truststore` for the validator.
+- Deployed code = pushed commit 6eb06e3: JS bundle byte-identical to a local build, same asset names; index.html differs only in CRLF vs LF.
+- Public results: prod-flow 28/28 real checks in each of 2 runs (outage check skipped, not run against Render); ui-flow 60/60; ui-layout-a11y 95/95; MP3/M4A runs 36/41, 68/71, 67/71, 68/71; independent download validation 36/36.
+- MP3/M4A playback-timing failures investigated with probes: (1) first Play on a fresh page resumes a suspended AudioContext in 0.2-0.6 s and the checks sampled too early, so the tracked scripts now wait for playback to start; (2) remaining failures show the audio clock itself stalling (a crossfade frozen part-way, the clock still for about 2.8 s); a probe with the plain demo also stalled while host CPU was at 100% (Kiro IDE, Explorer, Docker Desktop VM). A click probe found the right elements under the pointer and Play/Ghost working 3 of 3. Recorded as unresolved test-environment failures, not as a fix.
+- One of my probes reused a script prefix that empties the download folder and wiped a run's downloads; re-ran before validating.
+- Found and fixed a documentation defect already pushed: PowerShell escape sequences had corrupted names in the milestone 1-2 log entries (for example "ackend/.venv", "estore.py") and two lines in design.md; restored the intended text.
+- README: public URL, cold-start note, how to run the checks against the public URL.
+- Milestone 8 drafts in docs/submission/: DEVPOST.md, KIRO_USAGE.md, DEMO_SCRIPT.md, SUBMISSION_CHECKLIST.md (requirements taken from the official rules page). Listening observations included only as reported. Nothing submitted or published.

@@ -43,7 +43,7 @@ docker run --rm -p 8000:8000 after-the-hiss
 
 Verified on Windows with Docker Desktop (engine 29.9.2, linux/amd64), from PowerShell and from WSL. Not yet built on a hosting provider or on arm64. The image installs the pinned Python dependencies; the SoundFile wheel bundles libsndfile, so no system audio packages are needed. Base images are pinned by digest. The first build downloads about 15 minutes' worth of packages on a slow connection; later builds reuse the cache.
 
-**Deployment status:** not deployed. `render.yaml` is a prepared Render Blueprint (Free plan, `DEAD_AIR_MAX_CONCURRENT=1` for 512 MB). It has not been run on Render.
+**Deployment:** live at **https://after-the-hiss.onrender.com/** on Render's Free plan, from `render.yaml` (`DEAD_AIR_MAX_CONCURRENT=1` for 512 MB). Free services spin down after 15 minutes without traffic: **the first visit after a quiet spell can take about a minute** while Render wakes the service and shows its own loading page. Processing is also slower than on a desktop. On 4 Dec the demo took about 3 s and a 6 s stereo WAV 6–10 s.
 
 ### Windows without Docker
 
@@ -93,7 +93,9 @@ cd frontend; npm.cmd run test:unit                          # 19 tests: freshnes
 node tests\e2e\prod-flow.mjs                                # release check in real Chrome, see tests/e2e/README.md
 ```
 
-Numerical checks (for example Original = Restored + Ghost to within 1e-6) show the signals line up. They do not show how anything sounds; that needs listening.
+To check the public deployment, set `BASE_URL=https://after-the-hiss.onrender.com/` (and, on Windows, `NODE_OPTIONS=--use-system-ca` if Node cannot verify the certificate chain). **Wake the service first:** open the URL or request `/api/health` and wait until it answers, because a cold start can take about a minute and can make the first checks time out. Never set `SERVER_STOP_CMD` against a hosted service.
+
+Numerical checks (for example Original = Restored + Ghost to within 1e-6) show the signals line up. They do not show how anything sounds; that needs listening. The first Play after loading a recording can take 0.2–0.6 s to start, while the browser resumes audio.
 
 ## Repository
 
