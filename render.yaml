@@ -1,0 +1,14 @@
+# Render Blueprint for After the Hiss (one Docker web service on the Free plan).
+# Render builds the Dockerfile, sets PORT (default 10000), and checks /health.
+# Free plan: 512 MB RAM and the service spins down after 15 minutes idle (about a minute to wake).
+# One restoration at a time keeps a 90 s stereo upload (measured peak about 391 MiB) inside 512 MB.
+services:
+  - type: web
+    runtime: docker
+    name: after-the-hiss
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DEAD_AIR_MAX_CONCURRENT
+        value: "1"

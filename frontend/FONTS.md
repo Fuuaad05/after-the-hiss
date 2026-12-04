@@ -1,0 +1,1 @@
+Fonts bundled via npm (@fontsource, all OFL-1.1): Big Shoulders Display 700 (display), IBM Plex Sans 400/500 (text), IBM Plex Mono 400 (timecodes). Served from the app's own assets; no third-party runtime requests. Plex Sans and Plex Mono are one family (IBM Plex).

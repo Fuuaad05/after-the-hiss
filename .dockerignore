@@ -1,0 +1,15 @@
+# Allow-list: send only what the image needs. Keeps out recordings, venvs, node_modules,
+# browser profiles, test outputs, secrets and the brief.
+*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src/
+!frontend/public/
+!backend/requirements.txt
+!backend/app/
+**/__pycache__
+**/*.pyc
+frontend/src/**/*.test.ts

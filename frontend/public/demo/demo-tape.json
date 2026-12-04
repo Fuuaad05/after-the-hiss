@@ -1,0 +1,30 @@
+{
+  "title": "Demonstration tape",
+  "filename": "demo-tape.wav",
+  "sampleRate": 16000,
+  "channels": 1,
+  "durationSeconds": 7.855,
+  "suggestedNoiseInterval": {
+    "start": 0.1,
+    "end": 1.4
+  },
+  "markedPhrase": {
+    "start": 2.059,
+    "end": 6.892
+  },
+  "provenance": {
+    "speech": "LibriSpeech dev-clean utterance 1272-128104-0000 (CC BY 4.0)",
+    "hiss": "Synthetic, added by assets/demo/make_demo.py (seed 1994, -16.0 dB re speech RMS)",
+    "note": "Demonstration recording. The hiss is added; this is not a real historical tape."
+  },
+  "generation": {
+    "seed": 1994,
+    "leadInSeconds": 1.5,
+    "tailSeconds": 0.5,
+    "hissRelativeDb": -16.0,
+    "speechRms": 0.06194,
+    "hissRms": 0.00982,
+    "peak": 0.3864
+  },
+  "sha256": "fcfce340ccda5e29e5443985e282d43f1b18de68e615517e3c5f1dac0d223e0f"
+}

@@ -1,0 +1,65 @@
+{
+  "demo-tape.mp3": {
+    "codec": "libmp3lame",
+    "sampleRate": 16000,
+    "channels": 1,
+    "sourceSeconds": 7.855,
+    "bytes": 63980
+  },
+  "stereo-44k.mp3": {
+    "codec": "libmp3lame",
+    "sampleRate": 44100,
+    "channels": 2,
+    "sourceSeconds": 6.0,
+    "bytes": 97009
+  },
+  "demo-tape.m4a": {
+    "codec": "aac",
+    "sampleRate": 16000,
+    "channels": 1,
+    "sourceSeconds": 7.855,
+    "bytes": 66033
+  },
+  "stereo-48k.m4a": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 2,
+    "sourceSeconds": 6.0,
+    "bytes": 98208
+  },
+  "mono-96k.m4a": {
+    "codec": "aac",
+    "sampleRate": 96000,
+    "channels": 1,
+    "sourceSeconds": 4.0,
+    "bytes": 66756
+  },
+  "alac.m4a": {
+    "codec": "alac",
+    "sampleRate": 44100,
+    "channels": 1,
+    "sourceSeconds": 3.0,
+    "bytes": 317280
+  },
+  "surround-5.1.m4a": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 6,
+    "sourceSeconds": 3.0,
+    "bytes": 97789
+  },
+  "too-long.mp3": {
+    "codec": "libmp3lame",
+    "sampleRate": 8000,
+    "channels": 1,
+    "sourceSeconds": 100.0,
+    "bytes": 200564
+  },
+  "truncated.m4a": {
+    "note": "first 40% of stereo-48k.m4a; moov box missing",
+    "bytes": 39283
+  },
+  "not-audio.mp3": {
+    "note": "plain text with an .mp3 name"
+  }
+}

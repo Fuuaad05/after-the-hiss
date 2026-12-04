@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vite/
+coverage/
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# User uploads and generated outputs (bundled demo assets live in assets/ or public/demo/)
+uploads/
+tmp/
+*.tmp
+restored-output/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+
+# .kiro is intentionally tracked
+
+listening/
+
+# Browser-check outputs: screenshots, downloads, Chrome profiles, generated fixtures
+tests/e2e/out/
+*.crdownload
+# Local listening copies and any user recordings
+listening/
+*.local.wav
